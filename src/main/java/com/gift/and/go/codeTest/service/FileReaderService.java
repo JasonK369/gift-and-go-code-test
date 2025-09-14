@@ -5,29 +5,36 @@ import com.gift.and.go.codeTest.exceptions.FileFormatException;
 import com.gift.and.go.codeTest.model.InputLine;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 @Service
 @Slf4j
 public class FileReaderService {
+    @Value(value = "${file.validation.enabled}")
+    private boolean isFileValidationEnable;
     private static final String COLUMN_DELIMITER_REGEX = "\\|";
 
     public List<InputLine> processFile(MultipartFile file) throws Exception {
         try {
             // Read the txt file content
             String content = new String(file.getBytes(), StandardCharsets.UTF_8);
-            checkFileIsEmpty(content);
+            if(isFileValidationEnable) {
+                checkFileIsEmpty(content);
+            }
 
             // Split by lines and process each line
-            String[] lines = content.split("\\r?\\n");
-            validateFileContent(lines);
-
+            List<String> lines = Arrays.stream(content.split("\\r?\\n")).filter(line -> !line.trim().isEmpty()).toList();
+            if(isFileValidationEnable) {
+                validateFileContent(lines);
+            }
 
             List<InputLine> inputLines = new ArrayList<>();
 
@@ -37,16 +44,17 @@ public class FileReaderService {
                 if (!line.isEmpty()) {
                     log.debug("Processing line: {}", s);
 
-                    String[] fields = line.split(COLUMN_DELIMITER_REGEX);
+                    List<String> fields = Arrays.stream(line.split(COLUMN_DELIMITER_REGEX)).toList();
+
                     inputLines.add(
                             InputLine.builder()
-                                    .uuid(fields[0])
-                                    .id(fields[1])
-                                    .name(fields[2])
-                                    .likes(fields[3])
-                                    .transport(fields[4])
-                                    .avgSpeed(Double.parseDouble(fields[5]))
-                                    .topSpeed(Double.parseDouble(fields[6]))
+                                    .uuid(getActualValueOrReturnEmptyString(fields,0))
+                                    .id(getActualValueOrReturnEmptyString(fields,1))
+                                    .name(getActualValueOrReturnEmptyString(fields,2))
+                                    .likes(getActualValueOrReturnEmptyString(fields,3))
+                                    .transport(getActualValueOrReturnEmptyString(fields,4))
+                                    .avgSpeed(Double.parseDouble(getActualValueOrReturnEmptyString(fields, 5)))
+                                    .topSpeed(Double.parseDouble(getActualValueOrReturnEmptyString(fields, 6)))
                                     .build()
                     );
                 }
@@ -61,11 +69,11 @@ public class FileReaderService {
         }
     }
 
-    private void validateFileContent(String[] lines) throws FileFormatException {
+    private void validateFileContent(List<String> lines) throws FileFormatException {
         for (String line : lines) {
             String[] lineFields = line.split(COLUMN_DELIMITER_REGEX);
             if (lineFields.length != 7) {
-                throw new FileFormatException("Too many or not enough columns");
+                throw new FileFormatException();
             }
         }
     }
@@ -76,4 +84,12 @@ public class FileReaderService {
         }
     }
 
+    private String getActualValueOrReturnEmptyString(List<String> fields, int index){
+        try{
+            return fields.get(index);
+        }catch(IndexOutOfBoundsException indexOutOfBoundsException){
+            log.warn("index [{}] in the list is not exist", index);
+            return "";
+        }
+    }
 }
