@@ -36,9 +36,12 @@ public class FileController {
         List<InputLine> inputLines = fileReaderService.processFile(file);
         List<OutputLine> outputLines = inputLines.stream().map(objectTransformService::transformFrom).toList();
 
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"output.json\"");
+        headers.add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);
+
         return ResponseEntity.ok()
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"output.json\"")
-                .header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                .headers(headers)
                 .body(fileWritingService.export(outputLines));
     }
 
