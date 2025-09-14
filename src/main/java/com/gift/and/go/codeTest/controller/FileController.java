@@ -10,33 +10,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/file")
 @Slf4j
 public class FileController {
-
-    // create file reading service
-    // *** implement reader service
-    // - validate file content -> throw exception when there is any error
-    // - transform it into list of dto
-
-    // create file writing service
-    // *** implement writer service
-    // write the selected fields into file
-
-    // controller
-    // expose endpoint: takes input file, return output file
-
-    // model classes
-    // 1 output, 1 input
-
-    // exceptions
-    // format exception
-    // data type exception
-
-
-
-    // create processing
-
-
     @PostMapping("process")
-    public ResponseEntity<Void> process(){
+    public ResponseEntity<Void> process() {
         return ResponseEntity.ok().build();
     }
 
