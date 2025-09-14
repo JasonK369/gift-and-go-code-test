@@ -4,7 +4,7 @@ import lombok.Data;
 
 @Data
 public class FileFormatException extends Exception {
-    public FileFormatException(String message) {
-        super(message);
+    public FileFormatException() {
+        super("Too many or not enough columns");
     }
 }
