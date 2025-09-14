@@ -1,9 +1,11 @@
 package com.gift.and.go.codeTest.model;
 
 
+import lombok.Builder;
 import lombok.Data;
 
 @Data
+@Builder
 public class InputLine {
     private String uuid;
     private String id;
